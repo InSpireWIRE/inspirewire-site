@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>!nSpireWIRE — AI Visual Recreations</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=Caveat:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050505;
+  --surface: #0e0e0e;
+  --border: #1a1a1a;
+  --text: #f0f0f0;
+  --dim: #999;
+  --pop: #00ff88;
+  --pop-dim: rgba(0,255,136,0.08);
+  --pop-glow: rgba(0,255,136,0.3);
+  --hot: #ff3366;
+  --display: 'Syne', sans-serif;
+  --mono: 'Space Mono', monospace;
+  --hand: 'Caveat', cursive;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+::selection {
+  background: var(--pop);
+  color: var(--bg);
+}
+
+/* GRID BACKGROUND */
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 1.2rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  mix-blend-mode: difference;
+}
+
+.logo {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: white;
+  letter-spacing: 0.08em;
+}
+
+.logo .bang { color: var(--pop); }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--pop); }
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--pop);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--pop-glow); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 8px transparent; }
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8rem 2rem 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--pop-dim);
+  border: 1px solid rgba(0,255,136,0.15);
+  padding: 0.4rem 1rem;
+  border-radius: 100px;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--pop);
+  width: fit-content;
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: fadeIn 0.6s ease 0.2s forwards;
+}
+
+.hero-tag .dot {
+  width: 5px;
+  height: 5px;
+  background: var(--pop);
+  border-radius: 50%;
+}
+
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(3.5rem, 8vw, 8rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  max-width: 900px;
+  opacity: 0;
+  animation: fadeIn 0.6s ease 0.4s forwards;
+}
+
+.hero h1 .line2 {
+  display: block;
+  color: var(--pop);
+}
+
+.hero h1 .line3 {
+  display: block;
+  color: var(--dim);
+  font-weight: 400;
+  font-size: 0.5em;
+  letter-spacing: 0;
+  margin-top: 0.5rem;
+}
+
+/* HANDWRITTEN ANNOTATION - THE WHIMSY */
+.annotation {
+  font-family: var(--hand);
+  color: var(--hot);
+  font-size: 1.4rem;
+  transform: rotate(-3deg);
+  margin-top: 2rem;
+  margin-left: 1rem;
+  position: relative;
+  opacity: 0;
+  animation: fadeIn 0.6s ease 1s forwards;
+}
+
+.annotation::before {
+  content: '';
+  position: absolute;
+  left: -30px;
+  top: 50%;
+  width: 20px;
+  height: 2px;
+  background: var(--hot);
+  transform: rotate(-15deg);
+}
+
+.hero-bottom {
+  margin-top: 4rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  opacity: 0;
+  animation: fadeIn 0.6s ease 0.8s forwards;
+}
+
+.hero-desc {
+  font-size: 0.85rem;
+  color: var(--dim);
+  max-width: 450px;
+  line-height: 1.8;
+}
+
+.scroll-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--dim);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--pop), transparent);
+  animation: scrollBounce 2s ease infinite;
+}
+
+@keyframes scrollBounce {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(10px); opacity: 0.3; }
+}
+
+/* MARQUEE */
+.marquee-wrap {
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 0;
+  position: relative;
+  z-index: 1;
+}
+
+.marquee {
+  display: flex;
+  gap: 4rem;
+  animation: scroll 20s linear infinite;
+  width: max-content;
+}
+
+.marquee span {
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--dim);
+}
+
+.marquee .highlight { color: var(--pop); }
+
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* WHAT WE DO */
+.what {
+  padding: 8rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.what-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 4rem;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.what h2 {
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.what h2 span { color: var(--pop); }
+
+.what-aside {
+  font-size: 0.75rem;
+  color: var(--dim);
+  max-width: 300px;
+  text-align: right;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.card {
+  background: var(--surface);
+  padding: 2.5rem 2rem;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card:hover {
+  border-color: var(--pop);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,255,136,0.05);
+}
+
+.card-num {
+  font-family: var(--display);
+  font-size: 4rem;
+  font-weight: 800;
+  color: var(--border);
+  line-height: 1;
+  margin-bottom: 1.5rem;
+  transition: color 0.4s;
+}
+
+.card:hover .card-num { color: var(--pop); }
+
+.card-title {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.card-text {
+  font-size: 0.8rem;
+  color: var(--dim);
+  line-height: 1.9;
+}
+
+/* WHIMSY ANNOTATION ON A CARD */
+.card-annotation {
+  font-family: var(--hand);
+  color: var(--hot);
+  font-size: 1.1rem;
+  transform: rotate(-2deg);
+  margin-top: 1rem;
+  display: block;
+}
+
+/* HOW IT WORKS */
+.how {
+  padding: 8rem 2rem;
+  border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+}
+
+.how h2 {
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 700;
+  margin-bottom: 4rem;
+  letter-spacing: -0.02em;
+}
+
+.how h2 span { color: var(--pop); }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  counter-reset: step;
+}
+
+.step {
+  counter-increment: step;
+  padding: 2rem;
+  border: 1px solid var(--border);
+  position: relative;
+}
+
+.step::before {
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--pop);
+  letter-spacing: 0.1em;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.step-title {
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.step-text {
+  font-size: 0.75rem;
+  color: var(--dim);
+  line-height: 1.8;
+}
+
+/* CONNECTOR ARROWS BETWEEN STEPS */
+.step:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--pop);
+  font-size: 1.2rem;
+  z-index: 2;
+}
+
+/* STATS BAR */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+}
+
+.stat {
+  padding: 3rem 2rem;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+
+.stat:last-child { border-right: none; }
+
+.stat-number {
+  font-family: var(--display);
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--pop);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* WHIMSY STAT */
+.stat-annotation {
+  font-family: var(--hand);
+  color: var(--hot);
+  font-size: 1rem;
+  margin-top: 0.5rem;
+  transform: rotate(-1deg);
+}
+
+/* BOTTOM CTA */
+.cta-section {
+  padding: 10rem 2rem;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-section h2 {
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.5rem;
+}
+
+.cta-section h2 span { color: var(--pop); }
+
+.cta-sub {
+  font-size: 0.85rem;
+  color: var(--dim);
+  max-width: 500px;
+  margin: 0 auto 3rem;
+  line-height: 1.8;
+}
+
+.cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 2.5rem;
+  background: var(--pop);
+  color: var(--bg);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: none;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.cta-button:hover {
+  background: white;
+  transform: scale(1.02);
+  box-shadow: 0 0 40px var(--pop-glow);
+}
+
+.cta-button .arrow {
+  font-size: 1.2rem;
+  transition: transform 0.3s;
+}
+
+.cta-button:hover .arrow {
+  transform: translateX(4px);
+}
+
+/* BOTTOM ANNOTATION */
+.cta-annotation {
+  font-family: var(--hand);
+  color: var(--hot);
+  font-size: 1.5rem;
+  margin-top: 2rem;
+  transform: rotate(-2deg);
+}
+
+/* FOOTER */
+footer {
+  padding: 2rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.65rem;
+  color: var(--dim);
+  letter-spacing: 0.05em;
+  position: relative;
+  z-index: 1;
+}
+
+footer a {
+  color: var(--dim);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  transition: all 0.2s;
+}
+
+footer a:hover {
+  color: var(--pop);
+  border-color: var(--pop);
+}
+
+/* BIO */
+.bio {
+  padding: 8rem 2rem;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 4rem;
+  align-items: start;
+  position: relative;
+  z-index: 1;
+}
+
+.bio-image {
+  width: 280px;
+  height: 340px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.bio-image-placeholder {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--dim);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.bio-content h3 {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  letter-spacing: -0.02em;
+}
+
+.bio-title {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--pop);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+
+.bio-text {
+  font-size: 0.85rem;
+  color: var(--dim);
+  line-height: 2;
+  max-width: 600px;
+  margin-bottom: 1.5rem;
+}
+
+.bio-credits {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.bio-credits-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pop);
+  margin-bottom: 0.75rem;
+}
+
+.bio-credits-list {
+  font-size: 0.75rem;
+  color: var(--dim);
+  line-height: 2;
+}
+
+.bio-annotation {
+  font-family: var(--hand);
+  color: var(--hot);
+  font-size: 1.2rem;
+  transform: rotate(-2deg);
+  margin-top: 1.5rem;
+  display: block;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  nav { padding: 1rem; }
+  .nav-links { display: none; }
+  .hero { padding: 6rem 1.5rem 3rem; }
+  section, .what, .how, .cta-section { padding: 5rem 1.5rem; }
+  .cards { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; }
+  .step:not(:last-child)::after { display: none; }
+  .stats { grid-template-columns: 1fr; }
+  .stat { border-right: none; border-bottom: 1px solid var(--border); }
+  .stat:last-child { border-bottom: none; }
+  .what-header { flex-direction: column; }
+  .what-aside { text-align: left; }
+  .hero-bottom { flex-direction: column; }
+  .bio { grid-template-columns: 1fr; }
+  .bio-image { width: 100%; max-width: 280px; }
+  footer { flex-direction: column; gap: 1rem; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><span class="bang">!</span>nSpireWIRE</div>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#what">What We Do</a></li>
+      <li><a href="#how">Process</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Talk to Us</a></li>
+    </ul>
+    <div class="status-dot" title="Accepting projects"></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag"><span class="dot"></span> Now accepting projects</div>
+  <h1>
+    Scenes that
+    <span class="line2">never existed.</span>
+    <span class="line3">AI-powered visual recreations for documentary & true crime.</span>
+  </h1>
+  <div class="annotation">^ yes, even that one the budget killed ✦</div>
+  <div class="hero-bottom">
+    <p class="hero-desc">We're platform-agnostic. We work with filmmakers to identify what the story needs, then assemble the best combination of AI technology and human artistry to make it real. No single tool does it all. We do.</p>
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+      Scroll
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee">
+    <span>True Crime</span>
+    <span class="highlight">●</span>
+    <span>Documentary</span>
+    <span class="highlight">●</span>
+    <span>Non-Fiction</span>
+    <span class="highlight">●</span>
+    <span>Scene Recreation</span>
+    <span class="highlight">●</span>
+    <span>Location Reconstruction</span>
+    <span class="highlight">●</span>
+    <span>Character Consistency</span>
+    <span class="highlight">●</span>
+    <span>Identity Protection</span>
+    <span class="highlight">●</span>
+    <span>Broadcast Quality</span>
+    <span class="highlight">●</span>
+    <span>True Crime</span>
+    <span class="highlight">●</span>
+    <span>Documentary</span>
+    <span class="highlight">●</span>
+    <span>Non-Fiction</span>
+    <span class="highlight">●</span>
+    <span>Scene Recreation</span>
+    <span class="highlight">●</span>
+    <span>Location Reconstruction</span>
+    <span class="highlight">●</span>
+    <span>Character Consistency</span>
+    <span class="highlight">●</span>
+    <span>Identity Protection</span>
+    <span class="highlight">●</span>
+    <span>Broadcast Quality</span>
+    <span class="highlight">●</span>
+  </div>
+</div>
+
+<!-- WHAT WE DO -->
+<section class="what" id="what">
+  <div class="what-header">
+    <h2 class="reveal">Three flavors of<br><span>impossible.</span></h2>
+    <p class="what-aside reveal">Every project is different. We meet you where the story is — then figure out the smartest way to visualize what cameras can't capture.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card reveal">
+      <div class="card-num">01</div>
+      <div class="card-title">Stylized & Animated</div>
+      <p class="card-text">Graphic novel. Rotoscope. Illustrated. Clearly signals "recreation" while delivering cinematic punch. Timelines, courtroom sequences, establishing context — all without a second unit or a casting call.</p>
+    </div>
+    <div class="card reveal">
+      <div class="card-num">02</div>
+      <div class="card-title">Cinematic & Atmospheric</div>
+      <p class="card-text">Shadows. Silhouettes. A hand on a steering wheel. A door closing in an empty hallway. The moody, filmic B-roll that sells the tension — traditionally $15-50K per episode. Not anymore.</p>
+      <span class="card-annotation">this is the one everyone asks about first →</span>
+    </div>
+    <div class="card reveal">
+      <div class="card-num">03</div>
+      <div class="card-title">Photorealistic</div>
+      <p class="card-text">Full scene recreations approaching live-action fidelity. Consistent characters. Real environments rebuilt from reference photos. Controlled cinematography. Generated, not filmed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <h2 class="reveal">How it <span>works.</span></h2>
+  <div class="steps reveal">
+    <div class="step">
+      <div class="step-title">You brief us.</div>
+      <p class="step-text">Script pages, witness accounts, case files, reference photos, a napkin sketch — whatever you've got. We translate your creative vision into a technical plan.</p>
+    </div>
+    <div class="step">
+      <div class="step-title">We assemble.</div>
+      <p class="step-text">We identify the right AI models, artists, and workflows for your specific project. No platform loyalty. Just whatever produces the best output for your story.</p>
+    </div>
+    <div class="step">
+      <div class="step-title">We generate & refine.</div>
+      <p class="step-text">Stills → keyframes → animated sequences → audio integration. Multiple rounds of art direction until every frame meets broadcast standards.</p>
+    </div>
+    <div class="step">
+      <div class="step-title">You get scenes.</div>
+      <p class="step-text">Production-ready recreations delivered in your preferred format. Drop them in the timeline. They work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat reveal">
+    <div class="stat-number">60-80%</div>
+    <div class="stat-label">Cost reduction vs. traditional recreations</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-number">Days</div>
+    <div class="stat-label">Not weeks. Per scene delivery.</div>
+    <div class="stat-annotation">sometimes hours, but who's counting</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-number">0</div>
+    <div class="stat-label">Actors, sets, or B-unit crews required</div>
+  </div>
+</div>
+
+<!-- CTA -->
+
+<!-- BIO -->
+<section class="bio" id="about">
+  <div class="bio-image reveal">
+    <span class="bio-image-placeholder">[ Photo ]</span>
+  </div>
+  <div class="bio-content reveal">
+    <h3>Craig Bland</h3>
+    <div class="bio-title">Founder & Executive Producer</div>
+    <p class="bio-text">20 years in entertainment and production. Craig launched his career in non-scripted at Next Entertainment in casting and production, then launched and ran the digital production arms of Alloy and BuzzMedia — where he managed multi-coast production teams and hundreds of hours of multi-platform programming.</p>
+    <p class="bio-text">He developed and managed a multi-year partnership with the Kardashians, running their branded content and digital-social presence.</p>
+    <p class="bio-text">Craig launched !nSpireWIRE to sit at the intersection of AI technology and non-fiction storytelling — building tools and workflows that give producers capabilities they couldn't afford before, without sacrificing the creative instincts that make content resonate.</p>
+    <div class="bio-credits">
+      <div class="bio-credits-label">Select Credits & Affiliations</div>
+      <div class="bio-credits-list">
+        Next Entertainment · Alloy Media · BuzzMedia · The Kardashians<br>
+        The Engagement Studio, Inc. · !nSpireWIRE Productions<br>
+        T!M (Transcript Intelligence Machine) · S!M (Story Intelligence Machine)
+      </div>
+    </div>
+    <span class="bio-annotation">yes, I actually watch the cuts at 2am. ask anyone. ✦</span>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <h2 class="reveal">Let's make something<br><span>that didn't happen</span><br>look like it did.</h2>
+  <p class="cta-sub reveal">Production companies. Showrunners. Networks. Streamers. Independent filmmakers. If you're telling a true story and need to visualize what the cameras missed — we should talk.</p>
+  <a href="mailto:craig@inspirewire.me" class="cta-button reveal">
+    Start a conversation <span class="arrow">→</span>
+  </a>
+  <div class="cta-annotation reveal">seriously, just email us. we're nice. ✦</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2026 !nSpireWIRE Productions / The Engagement Studio, Inc.</div>
+  <div>Made in Arizona. Works everywhere.</div>
+  <div><a href="mailto:craig@inspirewire.me">craig@inspirewire.me</a></div>
+</footer>
+
+<!-- SCROLL REVEAL -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 80);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+});
+</script>
+
+</body>
+</html>
