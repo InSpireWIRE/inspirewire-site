@@ -51,7 +51,7 @@ body {
   z-index: 0;
 }
 
-/* NAV */
+/* NAV - no mix-blend-mode so links always visible */
 nav {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -60,7 +60,6 @@ nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  mix-blend-mode: difference;
 }
 
 .logo {
@@ -86,7 +85,7 @@ nav {
 }
 
 .nav-links a {
-  color: white;
+  color: var(--text);
   text-decoration: none;
   font-size: 0.7rem;
   letter-spacing: 0.1em;
@@ -107,6 +106,79 @@ nav {
 @keyframes pulse {
   0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--pop-glow); }
   50% { opacity: 0.7; box-shadow: 0 0 0 8px transparent; }
+}
+
+/* OPENING */
+.opening {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 6rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.opening-question {
+  font-family: var(--hand);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  color: var(--hot);
+  margin-bottom: 3rem;
+  opacity: 0;
+  animation: fadeIn 1s ease 0.3s forwards;
+}
+
+.opening-main {
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  font-weight: 400;
+  line-height: 1.4;
+  max-width: 800px;
+  color: var(--text);
+  opacity: 0;
+  animation: fadeIn 1s ease 0.8s forwards;
+}
+
+.opening-main em {
+  font-style: italic;
+  color: var(--pop);
+}
+
+.opening-answer {
+  font-family: var(--display);
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  font-weight: 400;
+  color: var(--dim);
+  max-width: 600px;
+  margin-top: 2.5rem;
+  line-height: 1.7;
+  opacity: 0;
+  animation: fadeIn 1s ease 1.2s forwards;
+}
+
+.integrity-quote {
+  font-family: var(--display);
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--dim);
+  max-width: 600px;
+  text-align: center;
+  margin-top: 2rem;
+  line-height: 1.6;
+  opacity: 0;
+  animation: fadeIn 1s ease 1.6s forwards;
+}
+
+.opening-divider {
+  width: 1px;
+  height: 80px;
+  background: linear-gradient(to bottom, transparent, var(--pop), transparent);
+  margin-top: 3rem;
+  opacity: 0;
+  animation: fadeIn 1s ease 2s forwards;
 }
 
 /* HERO */
@@ -170,7 +242,6 @@ nav {
   margin-top: 0.5rem;
 }
 
-/* HANDWRITTEN ANNOTATION - THE WHIMSY */
 .annotation {
   font-family: var(--hand);
   color: var(--hot);
@@ -347,7 +418,6 @@ nav {
   line-height: 1.9;
 }
 
-/* WHIMSY ANNOTATION ON A CARD */
 .card-annotation {
   font-family: var(--hand);
   color: var(--hot);
@@ -357,72 +427,144 @@ nav {
   display: block;
 }
 
-/* HOW IT WORKS */
-.how {
+/* LUCID DREAMING PROCESS */
+.lucid {
   padding: 8rem 2rem;
   border-top: 1px solid var(--border);
   position: relative;
   z-index: 1;
 }
 
-.how h2 {
+.lucid-intro {
+  max-width: 700px;
+  margin-bottom: 5rem;
+}
+
+.lucid-intro h2 {
   font-family: var(--display);
   font-size: clamp(2rem, 4vw, 3.5rem);
   font-weight: 700;
-  margin-bottom: 4rem;
+  line-height: 1.1;
   letter-spacing: -0.02em;
+  margin-bottom: 2rem;
 }
 
-.how h2 span { color: var(--pop); }
+.lucid-intro h2 span { color: var(--pop); }
 
-.steps {
+.lucid-intro p {
+  font-size: 0.9rem;
+  color: var(--dim);
+  line-height: 2;
+  margin-bottom: 1rem;
+}
+
+.lucid-intro .tm {
+  color: var(--pop);
+  font-weight: 700;
+}
+
+.lucid-steps {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 2px;
-  counter-reset: step;
 }
 
-.step {
-  counter-increment: step;
-  padding: 2rem;
+.lucid-step {
+  padding: 2rem 1.5rem;
   border: 1px solid var(--border);
+  background: var(--surface);
   position: relative;
 }
 
-.step::before {
-  content: counter(step, decimal-leading-zero);
+.lucid-step-num {
   font-family: var(--display);
   font-size: 0.7rem;
   font-weight: 700;
   color: var(--pop);
   letter-spacing: 0.1em;
-  display: block;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 
-.step-title {
+.lucid-step-title {
   font-family: var(--display);
   font-size: 1rem;
   font-weight: 700;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
-.step-text {
+.lucid-step-sub {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--pop);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.lucid-step-text {
+  font-size: 0.7rem;
+  color: var(--dim);
+  line-height: 1.9;
+}
+
+/* FRAMEWORK */
+.framework {
+  padding: 6rem 2rem;
+  border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+}
+
+.framework h3 {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.framework h3 span { color: var(--pop); }
+
+.framework-sub {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--pop);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 3rem;
+}
+
+.framework-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.framework-card {
+  padding: 2.5rem 2rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.framework-card-title {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--text);
+}
+
+.framework-card-tagline {
+  font-size: 0.75rem;
+  color: var(--pop);
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+
+.framework-card-text {
   font-size: 0.75rem;
   color: var(--dim);
-  line-height: 1.8;
-}
-
-/* CONNECTOR ARROWS BETWEEN STEPS */
-.step:not(:last-child)::after {
-  content: '→';
-  position: absolute;
-  right: -14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--pop);
-  font-size: 1.2rem;
-  z-index: 2;
+  line-height: 1.9;
 }
 
 /* STATS BAR */
@@ -459,7 +601,6 @@ nav {
   text-transform: uppercase;
 }
 
-/* WHIMSY STAT */
 .stat-annotation {
   font-family: var(--hand);
   color: var(--hot);
@@ -528,7 +669,6 @@ nav {
   transform: translateX(4px);
 }
 
-/* BOTTOM ANNOTATION */
 .cta-annotation {
   font-family: var(--hand);
   color: var(--hot);
@@ -583,8 +723,6 @@ footer a:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  overflow: hidden;
 }
 
 .bio-image-placeholder {
@@ -672,10 +810,10 @@ footer a:hover {
   nav { padding: 1rem; }
   .nav-links { display: none; }
   .hero { padding: 6rem 1.5rem 3rem; }
-  section, .what, .how, .cta-section { padding: 5rem 1.5rem; }
+  section, .what, .lucid, .framework, .cta-section { padding: 5rem 1.5rem; }
   .cards { grid-template-columns: 1fr; }
-  .steps { grid-template-columns: 1fr; }
-  .step:not(:last-child)::after { display: none; }
+  .lucid-steps { grid-template-columns: 1fr; }
+  .framework-grid { grid-template-columns: 1fr; }
   .stats { grid-template-columns: 1fr; }
   .stat { border-right: none; border-bottom: 1px solid var(--border); }
   .stat:last-child { border-bottom: none; }
@@ -698,7 +836,7 @@ footer a:hover {
   <div class="nav-right">
     <ul class="nav-links">
       <li><a href="#what">What We Do</a></li>
-      <li><a href="#how">Process</a></li>
+      <li><a href="#lucid">Lucid Dreaming</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="#contact">Talk to Us</a></li>
     </ul>
@@ -706,12 +844,21 @@ footer a:hover {
   </div>
 </nav>
 
+<!-- OPENING -->
+<section class="opening">
+  <div class="opening-question">It started with a question...</div>
+  <div class="opening-main">How does an art form rooted in <em>human truth</em> embrace technology built on <em>artificial intelligence</em>?</div>
+  <div class="opening-answer">By treating AI not as the storyteller — but as the tool.</div>
+  <div class="integrity-quote">"Innovation means nothing if the integrity of the art is left behind."</div>
+  <div class="opening-divider"></div>
+</section>
+
 <!-- HERO -->
 <section class="hero">
   <div class="hero-tag"><span class="dot"></span> Now accepting projects</div>
   <h1>
-    Scenes that
-    <span class="line2">never existed.</span>
+    Lucid
+    <span class="line2">Dreaming.™</span>
     <span class="line3">AI-powered visual recreations for documentary & true crime.</span>
   </h1>
   <div class="annotation">^ yes, even that one the budget killed ✦</div>
@@ -727,38 +874,24 @@ footer a:hover {
 <!-- MARQUEE -->
 <div class="marquee-wrap">
   <div class="marquee">
-    <span>True Crime</span>
-    <span class="highlight">●</span>
-    <span>Documentary</span>
-    <span class="highlight">●</span>
-    <span>Non-Fiction</span>
-    <span class="highlight">●</span>
-    <span>Scene Recreation</span>
-    <span class="highlight">●</span>
-    <span>Location Reconstruction</span>
-    <span class="highlight">●</span>
-    <span>Character Consistency</span>
-    <span class="highlight">●</span>
-    <span>Identity Protection</span>
-    <span class="highlight">●</span>
-    <span>Broadcast Quality</span>
-    <span class="highlight">●</span>
-    <span>True Crime</span>
-    <span class="highlight">●</span>
-    <span>Documentary</span>
-    <span class="highlight">●</span>
-    <span>Non-Fiction</span>
-    <span class="highlight">●</span>
-    <span>Scene Recreation</span>
-    <span class="highlight">●</span>
-    <span>Location Reconstruction</span>
-    <span class="highlight">●</span>
-    <span>Character Consistency</span>
-    <span class="highlight">●</span>
-    <span>Identity Protection</span>
-    <span class="highlight">●</span>
-    <span>Broadcast Quality</span>
-    <span class="highlight">●</span>
+    <span>True Crime</span><span class="highlight">●</span>
+    <span>Documentary</span><span class="highlight">●</span>
+    <span>Non-Fiction</span><span class="highlight">●</span>
+    <span>Scene Recreation</span><span class="highlight">●</span>
+    <span>Location Reconstruction</span><span class="highlight">●</span>
+    <span>Character Consistency</span><span class="highlight">●</span>
+    <span>Identity Protection</span><span class="highlight">●</span>
+    <span>Broadcast Quality</span><span class="highlight">●</span>
+    <span>Lucid Dreaming™</span><span class="highlight">●</span>
+    <span>True Crime</span><span class="highlight">●</span>
+    <span>Documentary</span><span class="highlight">●</span>
+    <span>Non-Fiction</span><span class="highlight">●</span>
+    <span>Scene Recreation</span><span class="highlight">●</span>
+    <span>Location Reconstruction</span><span class="highlight">●</span>
+    <span>Character Consistency</span><span class="highlight">●</span>
+    <span>Identity Protection</span><span class="highlight">●</span>
+    <span>Broadcast Quality</span><span class="highlight">●</span>
+    <span>Lucid Dreaming™</span><span class="highlight">●</span>
   </div>
 </div>
 
@@ -768,7 +901,6 @@ footer a:hover {
     <h2 class="reveal">Three flavors of<br><span>impossible.</span></h2>
     <p class="what-aside reveal">Every project is different. We meet you where the story is — then figure out the smartest way to visualize what cameras can't capture.</p>
   </div>
-
   <div class="cards">
     <div class="card reveal">
       <div class="card-num">01</div>
@@ -789,25 +921,69 @@ footer a:hover {
   </div>
 </section>
 
-<!-- HOW IT WORKS -->
-<section class="how" id="how">
-  <h2 class="reveal">How it <span>works.</span></h2>
-  <div class="steps reveal">
-    <div class="step">
-      <div class="step-title">You brief us.</div>
-      <p class="step-text">Script pages, witness accounts, case files, reference photos, a napkin sketch — whatever you've got. We translate your creative vision into a technical plan.</p>
+<!-- LUCID DREAMING PROCESS -->
+<section class="lucid" id="lucid">
+  <div class="lucid-intro reveal">
+    <h2>How it <span>works.</span></h2>
+    <p><span class="tm">LUCID DREAMING™</span> blends human creativity, editorial judgment, and custom AI workflows to reconstruct memory, testimony, evidence, and uncertainty.</p>
+    <p>Built for true crime, documentary, and premium non-fiction storytelling, our process transforms fragmented source material into emotionally powerful, broadcast-ready recreations designed to live inside real stories — not compete with them.</p>
+  </div>
+
+  <div class="lucid-steps reveal">
+    <div class="lucid-step">
+      <div class="lucid-step-num">01</div>
+      <div class="lucid-step-title">You Brief the Dream.</div>
+      <div class="lucid-step-sub">Story Intake + Creative Translation</div>
+      <p class="lucid-step-text">Scripts. Police reports. Witness accounts. Case files. Interview transcripts. Reference photos. Timeline notes. Surveillance footage. Napkin sketches. You bring the fragments. We translate creative intent into a recreation blueprint.</p>
     </div>
-    <div class="step">
-      <div class="step-title">We assemble.</div>
-      <p class="step-text">We identify the right AI models, artists, and workflows for your specific project. No platform loyalty. Just whatever produces the best output for your story.</p>
+    <div class="lucid-step">
+      <div class="lucid-step-num">02</div>
+      <div class="lucid-step-title">We Build the Dream Engine.</div>
+      <div class="lucid-step-sub">AI + Workflow Architecture</div>
+      <p class="lucid-step-text">Every scene gets a custom pipeline. We assemble the right mix of image generation, video systems, motion workflows, human artists, and editorial tools. No platform loyalty. Just whatever produces the strongest result. Photoreal. Stylized. Nightmare logic. Impossible POV.</p>
     </div>
-    <div class="step">
-      <div class="step-title">We generate & refine.</div>
-      <p class="step-text">Stills → keyframes → animated sequences → audio integration. Multiple rounds of art direction until every frame meets broadcast standards.</p>
+    <div class="lucid-step">
+      <div class="lucid-step-num">03</div>
+      <div class="lucid-step-title">We Dream. Test. Refine.</div>
+      <div class="lucid-step-sub">Generation + Art Direction</div>
+      <p class="lucid-step-text">Stills → Keyframes → Motion Studies → Animated Sequences → Audio-Aware Versions. Multiple rounds of visual development, art direction, lighting, historical accuracy, editorial revisions, and stakeholder notes. The goal is not "AI output." The goal is broadcast-ready emotional storytelling.</p>
     </div>
-    <div class="step">
-      <div class="step-title">You get scenes.</div>
-      <p class="step-text">Production-ready recreations delivered in your preferred format. Drop them in the timeline. They work.</p>
+    <div class="lucid-step">
+      <div class="lucid-step-num">04</div>
+      <div class="lucid-step-title">Reality Check.</div>
+      <div class="lucid-step-sub">Editorial + Authenticity Review</div>
+      <p class="lucid-step-text">Every recreation is reviewed against source materials, timeline accuracy, creative intent, legal considerations, producer notes, and ethical framing. Because in true crime and non-scripted storytelling: how you recreate matters.</p>
+    </div>
+    <div class="lucid-step">
+      <div class="lucid-step-num">05</div>
+      <div class="lucid-step-title">Drop-In Delivery.</div>
+      <div class="lucid-step-sub">Production-Ready Assets</div>
+      <p class="lucid-step-text">Finished scenes. Layered assets. Alpha/transparent elements. Alternate versions. Editorial cutdowns. Platform-specific exports. Delivered inside your existing workflow. Drop them into the timeline. They work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FRAMEWORK -->
+<section class="framework reveal">
+  <h3>The Lucid Dreaming™ <span>Framework</span></h3>
+  <div class="framework-sub">Fact / Memory / Possibility</div>
+  <p style="font-size: 0.85rem; color: var(--dim); margin-bottom: 3rem; max-width: 600px; line-height: 1.9;">Every recreation is categorized by narrative intent and evidentiary status.</p>
+
+  <div class="framework-grid">
+    <div class="framework-card reveal">
+      <div class="framework-card-title">Factual Recreation</div>
+      <div class="framework-card-tagline">Evidence-anchored visual storytelling.</div>
+      <p class="framework-card-text">Built from documented sources, verified timelines, records, or corroborated testimony.</p>
+    </div>
+    <div class="framework-card reveal">
+      <div class="framework-card-title">Memory / Subjective Recreation</div>
+      <div class="framework-card-tagline">Emotional truth. Witness perception. Psychological POV.</div>
+      <p class="framework-card-text">How an event was experienced — not necessarily how it objectively unfolded.</p>
+    </div>
+    <div class="framework-card reveal">
+      <div class="framework-card-title">Speculative Visualization</div>
+      <div class="framework-card-tagline">Possible scenarios. Investigative theories. Narrative uncertainty.</div>
+      <p class="framework-card-text">Used when exploring what may have happened while maintaining editorial transparency.</p>
     </div>
   </div>
 </section>
@@ -829,14 +1005,9 @@ footer a:hover {
   </div>
 </div>
 
-<!-- CTA -->
-
 <!-- BIO -->
-<section class="bio" id="about">
-  <div class="bio-image reveal">
-    <span class="bio-image-placeholder">[ Photo ]</span>
-  </div>
-  <div class="bio-content reveal">
+<section class="bio" id="about" style="display:block; padding: 8rem 2rem; border-top: 1px solid var(--border); position: relative; z-index: 1;">
+  <div class="bio-content reveal" style="max-width: 700px;">
     <h3>Craig Bland</h3>
     <div class="bio-title">Founder & Executive Producer</div>
     <p class="bio-text">20 years in entertainment and production. Craig launched his career in non-scripted at Next Entertainment in casting and production, then launched and ran the digital production arms of Alloy and BuzzMedia — where he managed multi-coast production teams and hundreds of hours of multi-platform programming.</p>
@@ -845,12 +1016,13 @@ footer a:hover {
     <div class="bio-credits">
       <div class="bio-credits-label">Select Credits & Affiliations</div>
       <div class="bio-credits-list">
-        Next Entertainment · Alloy Media · BuzzMedia · The Kardashians<br>
-        The Engagement Studio, Inc. · !nSpireWIRE Productions<br>
+        Alloy Media · BuzzMedia · The Kardashians · Next Entertainment<br>
+        Netflix · Discovery ID · Sony Pictures · Warner Brothers · DreamWorks · Paramount Pictures<br>
+        Coca-Cola · Ford Motor Company · LG Electronics<br>
         T!M (Transcript Intelligence Machine) · S!M (Story Intelligence Machine)
       </div>
     </div>
-    <span class="bio-annotation">yes, I actually watch the cuts at 2am. ask anyone. ✦</span>
+    <span class="bio-annotation">built by a producer, not a programmer. ✦</span>
   </div>
 </section>
 
@@ -867,7 +1039,7 @@ footer a:hover {
 <!-- FOOTER -->
 <footer>
   <div>© 2026 !nSpireWIRE Productions / The Engagement Studio, Inc.</div>
-  <div>Made in Arizona. Works everywhere.</div>
+  <div>AI-Powered Visual Recreations for Non-Fiction Storytelling</div>
   <div><a href="mailto:craig@inspirewire.me">craig@inspirewire.me</a></div>
 </footer>
 
